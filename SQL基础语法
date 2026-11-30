@@ -1,0 +1,215 @@
+# 增删改查
+
+### 插入数据
+
+```ts
+INSERT INTO user
+VALUES (10, 'root', 'root', 'xxxx@163.com');
+```
+
+### 更新数据
+
+```ts
+UPDATE user SET username='robot', password='robot' WHERE username = 'root';
+```
+
+### 删除数据
+
+```sql
+DELETE FROM user WHERE username = 'robot';
+```
+
+### 清空表中的数据
+
+```sql
+TRUNCATE TABLE user;
+```
+
+### 查询数据
+
+SELECT 语句用于从数据库中查询数据。
+DISTINCT 用于返回唯一不同的值。它作用于所有列，也就是说所有列的值都相同才算相同。
+LIMIT 限制返回的行数。可以有两个参数，第一个参数为起始行，从 0 开始；第二个参数为返回的总行数。
+ASC ：升序（默认）
+DESC ：降序
+
+```sql
+SELECT prod_id, prod_name, prod_price FROM products;
+
+-- 查询不同的值
+SELECT DISTINCT vend_id FROM products;
+
+-- 返回前 5 行
+SELECT * FROM products LIMIT 5;
+SELECT * FROM products LIMIT 0, 5;
+-- 返回第 3 ~ 5 行
+SELECT * FROM products LIMIT 2, 3;
+```
+
+### 过滤数据（WHERE）
+
+子查询是嵌套在较大查询中的 SQL 查询。子查询也称为**内部查询或内部选择**，而包含子查询的语句也称为**外部查询或外部选择**。
+
+- 子查询可以嵌套在 SELECT，INSERT，UPDATE 或 DELETE 语句内或另一个子查询中。
+- 子查询通常会在另一个 SELECT 语句的 WHERE 子句中添加。
+- 您可以使用比较运算符，如 >，<，或 =。比较运算符也可以是多行运算符，如 IN，ANY 或 ALL。
+- 子查询必须被圆括号 () 括起来。
+- 内部查询首先在其父查询之前执行，以便可以将内部查询的结果传递给外部查询。执行过程可以参考下图：
+
+```sql
+SELECT cust_name, cust_contact
+FROM customers
+WHERE cust_id IN (SELECT cust_id
+                  FROM orders
+                  WHERE order_num IN (SELECT order_num
+                                      FROM orderitems
+                                      WHERE prod_id = 'RGAN01'));
+```
+
+### WHERE 子句
+
+在 SQL 语句中，数据根据 **WHERE** 子句中指定的搜索条件进行过滤。
+
+```sql
+SELECT ……(列名) FROM ……(表名) WHERE ……(子句条件)
+```
+
+#### SELECT 语句中的 WHERE 子句
+
+```sql
+SELECT * FROM Customers
+WHERE cust_name = 'Kids Place';
+```
+
+#### UPDATE 语句中的 WHERE 子句
+
+```sql
+UPDATE Customers
+SET cust_name = 'Jack Jones'
+WHERE cust_name = 'Kids Place';
+```
+
+#### DELETE 语句中的 WHERE 子句
+
+```sql
+DELETE FROM Customers
+WHERE cust_name = 'Kids Place';
+```
+
+### 范围操作符
+
+- BETWEEN 在某个范围内
+- IN 指定针对某个列的多个可能值
+
+```sql
+SELECT *
+FROM products
+WHERE vend_id IN ('DLL01', 'BRS01');
+```
+
+```sql
+SELECT *
+FROM products
+WHERE prod_price BETWEEN 3 AND 5;
+```
+
+### 逻辑操作符
+
+AND、OR、NOT 是用于对过滤条件的逻辑处理指令。
+
+- AND 优先级高于 OR，为了明确处理顺序，可以使用 ()。AND 操作符表示左右条件都要满足。
+- OR 操作符表示左右条件满足任意一个即可。
+- NOT 操作符用于否定一个条件。
+
+```sql
+SELECT prod_id, prod_name, prod_price
+FROM products
+WHERE vend_id = 'DLL01' AND prod_price <= 4;
+```
+
+```sql
+SELECT prod_id, prod_name, prod_price
+FROM products
+WHERE vend_id = 'DLL01' AND prod_price <= 4;
+```
+
+```sql
+SELECT *
+FROM products
+WHERE prod_price NOT BETWEEN 3 AND 5;
+```
+
+### 通配符
+
+LIKE 操作符在 WHERE 子句中使用，作用是确定字符串是否匹配模式。只有字段是文本值时才使用 LIKE。
+
+LIKE 支持以下通配符匹配选项：
+
+- % 表示任何字符出现任意次数。
+- _ 表示任何字符出现一次。
+- [] 必须匹配指定位置的一个字符。
+
+> 注意：不要滥用通配符，通配符位于开头处匹配会非常慢。
+
+```sql
+SELECT prod_id, prod_name, prod_price
+FROM products
+WHERE prod_name LIKE '%bean bag%';
+```
+
+```sql
+SELECT prod_id, prod_name, prod_price
+FROM products
+WHERE prod_name LIKE '__ inch teddy bear';  // 一个_代表一个字符
+```
+
+```sql
+SELECT prod_id, prod_name, prod_price FROM products
+WHERE prod_name LIKE '[张李]%';
+```
+
+### 排序（ORDER BY）
+ORDER BY 有两种排序模式：
+- ASC ：升序（默认）
+- DESC ：降序
+
+可以按多个列进行排序，并且为每个列指定不同的排序方式。
+```sql
+SELECT * FROM products
+ORDER BY prod_price DESC, prod_name ASC;
+```
+
+## 数据定义（CREATE、ALTER、DROP）
+### 数据库
+#### 创建数据库
+```sql
+CREATE DATABASE IF NOT EXISTS db_tutorial;
+```
+
+#### 删除数据库
+```sql
+DROP DATABASE IF EXISTS db_tutorial;
+```
+
+#### 选择数据库
+```sql
+USE db_tutorial;
+```
+
+#### 删除数据表
+
+```sql
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS vip_user;
+```
+
+
+
+
+
+
+
+
+
+
+
