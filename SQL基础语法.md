@@ -203,6 +203,56 @@ DROP TABLE IF EXISTS user;
 DROP TABLE IF EXISTS vip_user;
 ```
 
+### 创建数据表
+
+#### 普通创建
+```sql
+CREATE TABLE user (
+    id       INT(10) UNSIGNED NOT NULL COMMENT 'Id',
+    username VARCHAR(64)      NOT NULL DEFAULT 'default' COMMENT '用户名',
+    password VARCHAR(64)      NOT NULL DEFAULT 'default' COMMENT '密码',
+    email    VARCHAR(64)      NOT NULL DEFAULT 'default' COMMENT '邮箱'
+) COMMENT ='用户表';
+```
+
+#### 根据已有的表创建新表
+```sql
+CREATE TABLE vip_user AS
+SELECT *
+FROM user;
+```
+
+### 修改数据表
+
+#### 添加列
+```sql
+ALTER TABLE user
+ADD age int(3);
+```
+
+#### 删除列
+```sql
+ALTER TABLE user
+DROP COLUMN age;
+```
+
+#### 修改列
+```sql
+ALTER TABLE `user`
+MODIFY COLUMN age tinyint;
+```
+
+## 索引（INDEX）
+> 通过索引可以更加快速高效地查询数据。用户无法看到索引，它们只能被用来加速查询。
+
+**更新一个包含索引的表需要比更新一个没有索引的表花费更多的时间，这是由于索引本身也需要更新**。因此，理想的做法是仅仅在常常被搜索的列（以及表）上面创建索引。
+
+**唯一索引：**唯一索引表明此索引的每一个索引值只对应唯一的数据记录
+
+
+
+
+
 
 
 
