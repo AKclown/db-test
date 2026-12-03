@@ -251,15 +251,72 @@ MODIFY COLUMN age tinyint;
 
 
 
+#### 创建索引
+
+```sql
+CREATE INDEX idx_email
+    ON user(email);
+
+```
+
+#### 创建唯一索引
+
+```sql
+CREATE UNIQUE INDEX uniq_username
+    ON user(username);
+```
+
+####  删除索引
+
+```sql
+ALTER TABLE user
+DROP INDEX idx_email;
+
+ALTER TABLE user
+DROP INDEX uniq_username;
+```
+
+#### 添加主键
+
+```sql
+ALTER TABLE user
+ADD PRIMARY KEY (id);
+```
+
+#### 删除主键
+
+```sql
+ALTER TABLE user
+DROP PRIMARY KEY;
+```
 
 
 
+## 约束
 
+> SQL 约束用于规定表中的数据规则。
 
+- 如果存在违反约束的数据行为，行为会被约束终止。
+- 约束可以在创建表时规定（通过 CREATE TABLE 语句），或者在表创建之后规定（通过 ALTER TABLE 语句）。
+- 约束类型
+  - `NOT NULL` - 指示某列不能存储 NULL 值。
+  - `UNIQUE` - 保证某列的每行必须有唯一的值。
+  - `PRIMARY KEY` - NOT NULL 和 UNIQUE 的结合。确保某列（或两个列多个列的结合）有唯一标识，有助于更容易更快速地找到表中的一个特定的记录。
+  - `FOREIGN KEY` - 保证一个表中的数据匹配另一个表中的值的参照完整性。
+  - `CHECK` - 保证列中的值符合指定的条件。
+  - `DEFAULT` - 规定没有给列赋值时的默认值。
 
+创建表时使用约束条件：
 
+```sql
+CREATE TABLE Users (
+  Id INT(10) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增Id',
+  Username VARCHAR(64) NOT NULL UNIQUE DEFAULT 'default' COMMENT '用户名',
+  Password VARCHAR(64) NOT NULL DEFAULT 'default' COMMENT '密码',
+  Email VARCHAR(64) NOT NULL DEFAULT 'default' COMMENT '邮箱地址',
+  Enabled TINYINT(4) DEFAULT NULL COMMENT '是否有效',
+  PRIMARY KEY (Id)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
-
-
-
+```
 
