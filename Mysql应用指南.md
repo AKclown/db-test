@@ -28,6 +28,14 @@
 
 `VARCHAR` 会保留字符串末尾的空格，而 `CHAR` 会删除。
 
+#### 字符串使用建议
+
+1. 经常变化的字段用varchar
+2. 知道固定长度的用char
+3. 尽量用varchar
+4. 超过255字符的只用varchar或者text
+5. 能用varchar的地方不用text
+
 
 
 ### 时间和日期
@@ -40,7 +48,7 @@
 
 
 
-#### DATATIME
+#### DATATIME (YYYY-MM-DD HH:MM:SS)
 
 能够保存从 1001 年到 9999 年的日期和时间，精度为秒，使用 8 字节的存储空间。
 
