@@ -44,6 +44,7 @@ ENGINE=InnoDB DEFAULT CHARSET=utf8
 COMMENT='用户表信息';
 
 ```
+
 数据类型的属性解释:
 
 - `NULL`: 数据列包含NULL值
@@ -55,5 +56,381 @@ COMMENT='用户表信息';
 - `CHARACTER SET name`: 指定一个字符集
 - `COMMENT`: 对表或字段说明
 
+## 删除数据库表
+
+DROP/TRUNCATE TABLE 语法 语句用于删除数据库中的现有表。
+
+```sql
+DROP TABLE 表名称;     -- 用于删除数据库中的现有表。
+TRUNCATE TABLE 表名称; -- 用于删除表内的数据，但不删除表本身。
+```
+
+## 增删改查
+
+### SELECT
+
+`SELECT 语法` 语句用于从表中选取数据。
+
+```sql
+SELECT 列名称1, 列名称2, ... FROM 表名称;
+SELECT * FROM 表名称;
+```
+
+```sql
+-- 从 Customers 表中选择 CustomerName 和 City 列：
+SELECT CustomerName, City FROM Customers;
+-- 从 Customers 表中选择所有列：
+SELECT * FROM Customers;
+-- 表 station 取个别名叫 s，表 station 中不包含 字段 id=13 或者 14 的，并且 id 不等于 4 的 查询出来，只显示 id
+SELECT s.id from station s WHERE id in (13,14) and id not in (4);
+-- 从表 users 选取 id=3 的数据，并只拉一条数据(据说能优化性能)
+SELECT * FROM users where id=3 limit 1
+-- 结果集中会自动去重复数据
+SELECT DISTINCT Company FROM Orders
+-- 表 Persons 字段 Id_P 等于 Orders 字段 Id_P 的值，
+-- 结果集显示 Persons表的 LastName、FirstName字段，Orders表的OrderNo字段
+SELECT p.LastName, p.FirstName, o.OrderNo FROM Persons p, Orders o WHERE p.Id_P = o.Id_P
+
+-- gbk 和 utf8 中英文混合排序最简单的办法
+-- ci是 case insensitive, 即 “大小写不敏感”
+SELECT tag, COUNT(tag) from news GROUP BY tag order by convert(tag using gbk) collate gbk_chinese_ci;
+SELECT tag, COUNT(tag) from news GROUP BY tag order by convert(tag using utf8) collate utf8_unicode_ci;
+
+```
+
+### UPDATE
+
+`Update 语法` 语句用于修改表中的数据。
+
+```sql
+UPDATE 表名称 SET 列1=值1，列2=值2 WHERE 条件
+```
+
+```sql
+-- update语句设置字段值为另一个结果取出来的字段
+UPDATE user set name = (SELECT name from user1 WHERE user1 .id = 1 )
+WHERE id = (SELECT id from user2 WHERE user2 .name='小苏');
+-- 更新表 orders 中 id=1 的那一行数据更新它的 title 字段
+UPDATE `orders` set title='这里是标题' WHERE id=1;
+```
+
+### INSERT
+
+`INSERT 语法`用于向表格中插入新的行
+
+```sql
+INSERT INTO 表名 (列1，列2，...) VALUES (值1，值2，...)
+INSERT INTO 表名 VALUES (值1，值2，...)
+```
+
+```sql
+-- 向表 Persons 插入一条字段 LastName = JSLite 字段 Address = shanghai
+INSERT INTO Persons (LastName, Address) VALUES ('JSLite', 'shanghai');
+-- 向表 meeting 插入 字段 a=1 和字段 b=2
+INSERT INTO meeting SET a=1,b=2;
+--
+-- SQL实现将一个表的数据插入到另外一个表的代码
+-- 如果只希望导入指定字段，可以用这种方法：
+-- INSERT INTO 目标表 (字段1, 字段2, ...) SELECT 字段1, 字段2, ... FROM 来源表;
+INSERT INTO orders (user_account_id, title) SELECT m.user_id, m.title FROM meeting m where m.id=1;
+
+-- 向表 charger 插入一条数据，已存在就对表 charger 更新 `type`,`update_at` 字段；
+INSERT INTO `charger` (`id`,`type`,`create_at`,`update_at`) VALUES (3,2,'2017-05-18 11:06:17','2017-05-18 11:06:17') ON DUPLICATE KEY UPDATE `id`=VALUES(`id`), `type`=VALUES(`type`), `update_at`=VALUES(`update_at`);
+
+```
+
+### DELETE
+
+`DELETE 语法` 语句用于删除表中的现有记录。
+
+```sql
+DELETE FROM 表名 WHERE 条件
+```
+
+```sql
+-- 在不删除table_name表的情况下删除所有的行，清空表。
+DELETE FROM table_name
+-- 或者
+DELETE * FROM table_name
+-- 删除 Person 表字段 LastName = 'JSLite'
+DELETE FROM Person WHERE LastName = 'JSLite'
+-- 删除 表meeting id 为2和3的两条数据
+DELETE from meeting where id in (2,3);
+```
+
+### WHERE
+
+`WHERE 语法` 用于仅提取满足指定条件的记录
+
+```sql
+SELECT 列1， 列2，... FROM 表名 WHERE 条件
+```
+
+```sql
+-- 从表 Persons 中选出 Year 字段大于 1965 的数据
+SELECT * FROM Persons WHERE Year>1965
+-- 从 Customers 表中选择 Country = Mexico 的所有数据：
+SELECT * FROM Customers WHERE Country='Mexico';
+-- 从 Customers 表中选择 CustomerID = 1 的所有数据：
+SELECT * FROM Customers WHERE CustomerID=1;
+```
+
+### AND, OR 和 NOT
+
+`where` 子句可以与`AND`、`OR` 和 `NOT` 运算符组合使用。
+AND 和 OR 运算符用于根据多个条件过滤记录：
+
+- 如果由 AND 分隔的所有条件都为 TRUE，则 AND 运算符将显示一条记录。
+- 如果由 OR 分隔的任何条件为 TRUE，则 OR 运算符将显示一条记录。
+
+如果条件不为真，NOT 运算符将显示一条记录。
+
+#### AND
+
+`AND 语法`
+
+```sql
+SELECT 列1，.. FROM 表名 WHERE 条件1 AND 条件2 AND 条件3 ...;
+```
+
+```sql
+-- 删除 meeting 表字段
+-- id=2 并且 user_id=5 的数据  和
+-- id=3 并且 user_id=6 的数据
+DELETE from meeting where id in (2,3) and user_id in (5,6);
+
+-- 使用 AND 来显示所有姓为 "Carter" 并且名为 "Thomas" 的人：
+SELECT * FROM Persons WHERE FirstName='Thomas' AND LastName='Carter';
+```
+
+### OR
+
+`or语法`
+
+```sql
+SELECT 列1，.. FROM 表名 WHERE 条件1 OR 条件2 OR 条件3 ...;
+```
+
+```sql
+-- 使用 OR 来显示所有姓为 "Carter" 或者名为 "Thomas" 的人：
+SELECT * FROM Persons WHERE firstname='Thomas' OR lastname='Carter'
+```
+
+### NOT
+
+`NOT语法`
+
+```sql
+SELECT 列名称1, 列名称2, ... FROM 表名称 WHERE NOT 条件2;
+```
+
+```sql
+-- 从 Customers 表中选择 Country 不是 Germany 的所有字段：
+SELECT * FROM Customers WHERE NOT Country='Germany';
+```
+
+### AND & OR & NOT
+
+```sql
+-- 从 Customers 表中选择所有字段，其中 Country 为 Germany 且城市必须为 Berlin 或 München（使用括号构成复杂表达式）：
+SELECT * FROM Customers WHERE Country='Germany' AND (City='Berlin' OR City='München');
+-- 从 Customers 表中选择 Country 不是 Germany 和 NOT "USA" 的所有字段：
+SELECT * FROM Customers WHERE NOT Country='Germany' AND NOT Country='USA';
+```
+
+### ORDER BY
+
+`order by语法`用于按升序或降序对结果集进行排序
+
+```sql
+SELECT 列1，列2，... FROM 表名 order by 列1 ASC|DESC,列2 ASC|DESC，... ;
+```
+
+默认按 `ASC 升序对记录进行排序`。要按降序对记录进行排序，请使用 DESC 关键字。
+
+```sql
+-- 从 Customers 表中选择所有字段，按 Country 列排序：
+SELECT * FROM Customers ORDER BY Country;
+-- 从 Orders 表中选择 Company, OrderNumber 字段，按 Company 列排序：
+SELECT Company, OrderNumber FROM Orders ORDER BY Company
+-- 从 Orders 表中选择 Company, OrderNumber 字段，按 Company 列降序排序：
+SELECT Company, OrderNumber FROM Orders ORDER BY Company DESC
+-- 从 Orders 表中选择 Company, OrderNumber 字段，按 Company 列降序排序，并 OrderNumber 以顺序显示：
+SELECT Company, OrderNumber FROM Orders ORDER BY Company DESC, OrderNumber ASC
+
+```
+
+### GROUP BY
+
+`GROUP BY 语法` 将具有相同值的行分组到汇总行中
+
+```sql
+SELECT 列名 FROM 表名 WHERE 条件 GROUP BY 列名 ORDER BY 列名
+```
+
+```sql
+-- 列出了 Orders 每个发货人 Shippers 发送的订单 Orders 数量
+SELECT Shippers.ShipperName, COUNT(Orders.OrderID) AS NumberOfOrders FROM Orders
+LEFT JOIN Shippers ON Orders.ShipperID = Shippers.ShipperID
+GROUP BY ShipperName;
+```
+
+### IN
+
+`in 语法` 运算符允许你在 `WHERE 子句中指定多个值`，运算符是多个OR条件的简写
+
+```sql
+SELECT 列1... FROM 表名 WHERE 列名1 in(值1,值2...)
+SELECT 列1... FROM 表名 WHERE 列名1 in(SELECT STATEMENT)
+```
+
+```sql
+-- 从表 Persons 选取 字段 LastName 等于 Adams、Carter
+SELECT * FROM Persons WHERE LastName IN ('Adams','Carter')
+-- 从表 Customers 选取 Country 值为 'Germany', 'France', 'UK' 的所有数据
+SELECT * FROM Customers WHERE Country IN ('Germany', 'France', 'UK');
+-- 从表 Customers 选取 Country 值不为 'Germany', 'France', 'UK' 的所有数据
+SELECT * FROM Customers WHERE Country NOT IN ('Germany', 'France', 'UK');
+-- 从表 Customers 选取与 Suppliers 表 Country 字段相同的所有数据：
+SELECT * FROM Customers WHERE Country IN (SELECT Country FROM Suppliers);
+```
+
+### UNION
+
+`union语法` 操作符用于`合并两个或多个SELECT语句`的结果集
+
+```sql
+SELECT 列名称(s) FROM 表名称1
+UNION
+SELECT 列名称(s) FROM 表名称2;
+```
+
+```sql
+-- 列出所有在中国表（Employees_China）和美国（Employees_USA）的不同的雇员名
+SELECT E_Name FROM Employees_China UNION SELECT E_Name FROM Employees_USA
+
+-- 列出 meeting 表中的 pic_url，
+-- station 表中的 number_station 别名设置成 pic_url 避免字段不一样报错
+-- 按更新时间排序
+SELECT id,pic_url FROM meeting UNION ALL SELECT id,number_station AS pic_url FROM station  ORDER BY update_at;
+-- 通过 UNION 语法同时查询了 products 表 和 comments 表的总记录数，并且按照 count 排序
+SELECT 'product' AS type, count(*) as count FROM `products` union select 'comment' as type, count(*) as count FROM `comments` order by count;
+```
+
+### BETWEEN
+
+`between 语法`运算符选择给定范围内的值
+
+```sql
+SELECT 列1，... FROM 表名 WHERE 条件 BETWEEN 值1 AND 值2
+```
+
+```sql
+-- 选择 Products 表中 Price 字段在 10 到 20 之间的所有：
+SELECT * FROM Products WHERE Price BETWEEN 10 AND 20;
+```
+
+### AS
+
+`AS 语法`用于为表或表中的列(字段)提供临时名称(别名)
+
+```sql
+SELECT 列名称 AS 别名 FROM 表名
+SELECT 列名称  FROM 表名 AS 别名
+```
+
+```sql
+-- 创建两个别名，一个用于 CustomerID 的 ID 别名列，一个用于 CustomerName  的 Customer 别名列：
+SELECT CustomerID AS ID, CustomerName AS Customer FROM Customers;
+
+-- 这句意思是查找所有 Employee 表里面的数据，并把 Employee 表格命名为 emp。
+-- 当你命名一个表之后，你可以在下面用 emp 代替 Employee.
+-- 例如 SELECT * FROM emp.
+SELECT * FROM Employee AS emp
+
+-- 列出表 Orders 字段 OrderPrice 列最大值，
+-- 结果集列不显示 OrderPrice 显示 LargestOrderPrice
+SELECT MAX(OrderPrice) AS LargestOrderPrice FROM Orders
+
+-- 显示表 users_profile 中的 name 列
+SELECT t.name from (SELECT * from users_profile a) AS t;
+
+-- 表 user_accounts 命名别名 ua，表 users_profile 命名别名 up
+-- 满足条件 表 user_accounts 字段 id 等于 表 users_profile 字段 user_id
+-- 结果集只显示mobile、name两列
+SELECT ua.mobile,up.name FROM user_accounts as ua INNER JOIN users_profile as up ON ua.id = up.user_id;
+
+```
+
+## JOIN
+
+JOIN子句用于根据`两个或多个表之间的相关列组合`来自两个或多个表的行
+
+- `JOIN`: 如果表中有至少一个匹配，则返回行
+- `INNER JOIN`: 在表中存在至少一个匹配时，INNER JOIN关键字返回行
+- `LEFT JOIN`: 即使右表没有匹配，也从左表返回所有的行
+- `RIGHT JOIN`: 即使左表没有匹配，也从右表返回所有的行
+- `FULL JOIN`: 只要其中一个表存在匹配，就返回行(MySQL 是不支持的，通过 LEFT JOIN + UNION + RIGHT JOIN 的方式 来实现)
+
+### INNER JOIN
+
+`INNER JOIN 语法` 选择在两个表中具有匹配值的记录
+
+```sql
+SELECT 列名称 FROM 表1 INNER JOIN 表2 ON 表1.列名称 = 表2.列名称;
+```
+
+```sql
+-- 选择包含 Customers 的所有 Orders：
+SELECT Orders.OrderID, Customers.CustomerName FROM Orders INNER JOIN Customers ON Orders.CustomerID = Customers.CustomerID;
+
+-- [JOIN 三张表] 选择包含 Customers 和 Shippers 的所有 Orders：
+SELECT Orders.OrderID, Customers.CustomerName, Shippers.ShipperName
+FROM ((Orders
+INNER JOIN Customers ON Orders.CustomerID = Customers.CustomerID)
+INNER JOIN Shippers ON Orders.ShipperID = Shippers.ShipperID);
+```
+
+### LEFT JOIN
+
+`LEFT JOIN 语法` 返回左表 (表1) 中的所有记录，以及右表 (表2) 中的匹配记录
+
+```sql
+SELECT 列名称(s) FROM 表1 LEFT JOIN 表2 ON 表1.列名称 = 表2.列名称;
+```
+
+```sql
+-- 将选择所有 Customers 以及他们可能拥有的任何 Orders：
+SELECT Customers.CustomerName, Orders.OrderID FROM Customers
+LEFT JOIN Orders ON Customers.CustomerID = Orders.CustomerID
+ORDER BY Customers.CustomerName;
+```
+
+### RIGHT JOIN
+
+`RIGHT JOIN 语法` 返回右表 (表2) 中的所有记录，以及左表 (表1) 中的匹配记录
 
 
+
+```sql
+SELECT 列名称(s) FROM 表1 RIGHT JOIN 表2 ON 表1.列名称 = 表2.列名称;
+```
+
+```sql
+-- 返回所有 Employees 以及他们可能下的任何 Orders：
+SELECT Orders.OrderID, Employees.LastName, Employees.FirstName FROM Orders
+RIGHT JOIN Employees ON Orders.EmployeeID = Employees.EmployeeID
+ORDER BY Orders.OrderID;
+```
+
+### FULL OUTER JOIN
+
+`FULL OUTER JOIN 语法` 当左（表1）或右（表2）表记录中存在匹配时，关键字返回所有记录
+
+```sql
+SELECT 列名称(s)
+FROM 表1
+FULL OUTER JOIN 表2
+ON 表1.列名称 = 表2.列名称
+WHERE 条件;
+```
